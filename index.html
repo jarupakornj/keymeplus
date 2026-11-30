@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KEY ME PLUS</title>
+<meta name="theme-color" content="#2F6B3F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KEY ME PLUS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root{--bg:#EEF4EA;--fg:#1B2420;--muted:#5E6B63;--accent:#2F6B3F;--cake:#8A5A2B;--card:#fff;--line:#D3DAD0}
+  @media (prefers-color-scheme: dark){:root{--bg:#121815;--fg:#E6EDE8;--muted:#9AA8A0;--accent:#7CC08E;--cake:#D9A56E;--card:#1B231F;--line:#303B35}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Thai","Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;gap:10px}
+  img.logo{width:120px;height:auto}
+  h1{margin:4px 0 0;font-size:26px}
+  .tag{margin:0;color:var(--cake);font-weight:600}
+  .btn{display:block;width:100%;max-width:360px;margin-top:14px;padding:15px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+  .how{max-width:360px;width:100%;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;font-size:14px;line-height:1.6}
+  .how b{display:block;margin-bottom:4px}
+  .how ol{margin:0;padding-left:1.2em}
+  .muted{color:var(--muted);font-size:13px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<img class="logo" src="logo.png" alt="คีย์มี">
+<h1>KEY ME PLUS</h1>
+<p class="tag">คีย์มี-กากหม้อกรอง</p>
+<p class="muted" id="msg">ระบบขนส่งกากหม้อกรอง</p>
+<a class="btn" href="scan.html">สแกน QR บัตรพนักงาน</a>
+<a class="btn" id="open" href="#" style="background:transparent;color:var(--accent);border:2px solid var(--accent)">เปิดแอป (พิมพ์รหัส)</a>
+
+<div class="how" id="how-ios" hidden>
+  <b>เพิ่มไอคอนลงหน้าจอ iPhone</b>
+  <ol><li>กดปุ่ม <b style="display:inline">แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ของ Safari</li>
+    <li>เลือก <b style="display:inline">เพิ่มไปยังหน้าจอโฮม</b></li>
+    <li>กด <b style="display:inline">เพิ่ม</b> จะได้ไอคอนคีย์มีบนหน้าจอ</li></ol>
+</div>
+<div class="how" id="how-android" hidden>
+  <b>เพิ่มไอคอนลงหน้าจอ Android</b>
+  <ol><li>กดเมนู <b style="display:inline">⋮</b> มุมขวาบนของ Chrome</li>
+    <li>เลือก <b style="display:inline">ติดตั้งแอป</b> หรือ <b style="display:inline">เพิ่มลงในหน้าจอหลัก</b></li>
+    <li>กด <b style="display:inline">ติดตั้ง / เพิ่ม</b></li></ol>
+</div>
+
+<script>
+/* ===== ตั้งค่า: ลิงก์ Web app (/exec) ของ KEY ME PLUS ===== */
+var APP_URL = 'https://script.google.com/macros/s/AKfycbwRTlBXQ2n8MKp0nma1QuL_Y-h0xW2ljtmkt_BmZbsoh7c0ZOVGB8gZORmzvHvqDS34Dw/exec';
+
+(function () {
+  var params = new URLSearchParams(location.search);
+  params.delete('home');
+  var qs = params.toString();
+  var target = APP_URL + (qs ? '?' + qs : '');
+  document.getElementById('open').href = target;
+
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    new URLSearchParams(location.search).has('home');
+
+  if (standalone) {
+    // เปิดจากไอคอนบนหน้าจอ → เคยสแกนแล้วเข้าแอปทันที / ยังไม่เคย → ไปหน้าสแกน QR
+    var saved = ''; try { saved = localStorage.getItem('keyme_uid') || ''; } catch (e) {}
+    document.getElementById('msg').textContent = 'กำลังเปิดแอป…';
+    if (!qs && saved) target = APP_URL + '?uid=' + encodeURIComponent(saved);
+    else if (!qs) target = 'scan.html';
+    location.replace(target);
+    return;
+  }
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) document.getElementById('how-ios').hidden = false;
+  else if (/Android/.test(ua)) document.getElementById('how-android').hidden = false;
+})();
+</script>
+</body>
+</html>
